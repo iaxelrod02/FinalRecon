@@ -1,0 +1,12 @@
+# Tested with Python 3.12. Install with python -m pip install -r requirements.txt
+streamlit==1.67.0
+pandas==2.2.3
+openpyxl==3.1.5
+python-dotenv==1.2.2
+langchain==1.4.9
+langchain-openai==1.7.4
+langchain-community==0.4.2
+langchain-text-splitters==1.2.0
+faiss-cpu==1.15.1
+pypdf==7.2.0
+socksio==1.0.0

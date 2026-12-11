@@ -1,0 +1,33 @@
+# Local credentials
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local Python environments and caches
+.venv/
+.venv_backup*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor and macOS files
+.idea/
+.vscode/
+.DS_Store
+~$*
+
+# Keep the source PDFs on your Mac
+/rag_files/
+
+# Local workbooks and exports; include the synthetic demo fixtures
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+!/sample_data/source_ledger.xlsx
+!/sample_data/reporting_extract.xlsx
+!/sample_data/expected_results.csv
+/uploads/
+/exports/

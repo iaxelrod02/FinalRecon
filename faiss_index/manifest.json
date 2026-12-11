@@ -1,0 +1,10 @@
+{
+  "signature": "f268c4d5cec720e3aa38f30b6881a618f791403b1584205e45a8b6b21f7c85cf",
+  "embedding_model": "text-embedding-3-small",
+  "pdfs": [
+    "exception_guide.pdf",
+    "prior_month_notes.pdf",
+    "reconciliation_policy.pdf"
+  ],
+  "chunks": 10
+}
