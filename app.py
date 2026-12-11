@@ -11,7 +11,6 @@ import streamlit as st
 from agent import ask_recon, create_chat_history, friendly_error
 from data_io import guess_mapping, results_with_reviews, workbook_sheets, read_dataset
 from demo_data import make_demo_data
-from rag import build_knowledge_index
 from rag import load_knowledge_index
 from reconciliation import CLEARED_STATUSES, DEFAULT_RULES, REQUIRED_COLUMNS, summarize_exceptions
 from workflow import create_context, execute_tool, run_reconciliation, save_review, source_evidence
@@ -273,7 +272,7 @@ def chat_panel(context, api_key, model, embedding_model):
         try:
             with st.spinner("Recon is retrieving policy and checking tools..."):
                 if st.session_state.knowledge_index is None:
-                    st.session_state.knowledge_index = build_knowledge_index(api_key, embedding_model)
+                    st.session_state.knowledge_index = load_knowledge_index(api_key, embedding_model)
                 result = ask_recon(st.session_state.chat_history, prompt, context, api_key,
                                    st.session_state.knowledge_index, model)
                 st.session_state.chat_details.append(result)
