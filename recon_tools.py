@@ -37,23 +37,18 @@ def make_recon_tools(context, trace):
         return output
 
     @tool
-    def validate_and_clean() -> str:
-        """Validate and standardize BOTH uploaded worksheets using the selected UI mapping and date format. Call before match_records. Takes no arguments and never edits source files."""
-        return run("validate_and_clean", {})
-
-    @tool
-    def match_records() -> str:
-        """Match validated source and reporting records under the active UI rules. Call after validate_and_clean. Returns real counts; never invent a match or change thresholds."""
-        return run("match_records", {})
-
-    @tool
     def summarize_exceptions(top_n: int = 10) -> str:
-        """Return actual category counts, amounts, and top differences for an already matched run. top_n is an integer from 1 to 50; defaults to 10."""
+        """Get counts, totals, and the largest differences for the current run.
+        Use for questions about the whole run. Use lookup_transaction for one ID.
+        """
         return run("summarize_exceptions", {"top_n": top_n})
 
     @tool
-    def export_exceptions() -> str:
-        """Prepare an Excel reconciliation report for the Export tab after matching. Takes no arguments, never emails or posts records, and does not resolve exceptions."""
-        return run("export_exceptions", {})
+    def lookup_transaction(transaction_id: str) -> str:
+        """Look up one transaction by its ID, match key, or result ID.
+        Use when a reviewer asks about a specific transaction's amounts,
+        discrepancy, spreadsheet rows, or review status.
+        """
+        return run("lookup_transaction", {"transaction_id": transaction_id})
 
-    return [validate_and_clean, match_records, summarize_exceptions, export_exceptions]
+    return [summarize_exceptions, lookup_transaction]

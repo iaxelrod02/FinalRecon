@@ -35,8 +35,11 @@ def execute_tool(name, arguments, context):
     """Allowlisted dispatch: the model cannot supply code, paths, or change rules."""
     if not isinstance(arguments, dict):
         raise ValueError("Tool arguments must be a JSON object.")
-    allowed = {"validate_and_clean": set(), "match_records": set(),
-               "summarize_exceptions": {"top_n"}, "export_exceptions": set()}
+    allowed = {"validate_and_clean": set(),
+        "match_records": set(),
+        "summarize_exceptions": {"top_n"},
+        "lookup_transaction": {"transaction_id"},
+        "export_exceptions": set(),}
     if name not in allowed or set(arguments) - allowed[name]:
         raise ValueError("Unknown tool or unsupported arguments.")
     if name == "validate_and_clean":
@@ -63,6 +66,43 @@ def execute_tool(name, arguments, context):
         if type(top_n) is not int or not 1 <= top_n <= 50:
             raise ValueError("top_n must be an integer from 1 to 50.")
         result = summarize_exceptions(context["results"], top_n)
+    elif name == "lookup_transaction":
+        results = context.get("results")
+        if results is None:
+            raise ValueError("Select Run reconciliation before looking up a transaction.")
+
+        transaction_id = arguments.get("transaction_id")
+        if not isinstance(transaction_id, str) or not transaction_id.strip():
+            raise ValueError("Enter a transaction ID, such as TXN-00996.")
+
+        key = transaction_id.strip().casefold()
+        match_keys = results["match_key"].str.casefold()
+        matches_id = match_keys.eq(key) | results["result_id"].str.casefold().eq(key)
+
+        # With ID + account matching, one transaction can have multiple groups.
+        if context["rules"]["key_fields"] == ["id", "account"]:
+            matches_id |= match_keys.str.startswith(key + " / ")
+
+        matches = results.loc[matches_id]
+        if matches.empty:
+            raise ValueError(f"No transaction matching '{transaction_id}' was found in this run.")
+
+        fields = [
+            "result_id", "match_key", "status",
+            "source_amount", "reporting_amount", "difference",
+            "source_rows", "reporting_rows", "likely_reason", "supporting_detail",
+        ]
+        result = []
+        for row in matches[fields].to_dict("records"):
+            review = context["reviews"].get(row["result_id"], {})
+            default_status = "Cleared" if row["status"] in CLEARED_STATUSES else "Open"
+            row["review_status"] = review.get("review_status", default_status)
+
+            for field in ("source_amount", "reporting_amount", "difference"):
+                if row[field] != row[field]:  # Missing numeric value (NaN)
+                    row[field] = None
+
+            result.append(row)
     else:
         context["export_bytes"] = export_exceptions(context)
         result = {"status": "ready", "filename": f"reconciliation_{context['run_id']}.xlsx",

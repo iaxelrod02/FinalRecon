@@ -113,8 +113,7 @@ def upload_panel():
             text_dates = st.selectbox("Text date format", ["YYYY-MM-DD", "MM/DD/YYYY", "DD/MM/YYYY"])
         st.caption("USD only. Duplicate keys and invalid rows always need review. A new run resets reviews and conversation; export your work first.")
         run_now = st.form_submit_button("Run reconciliation", type="primary")
-        stage = st.form_submit_button("Load files for agent")
-    if run_now or stage:
+    if run_now:
         rules = {**DEFAULT_RULES, "key_fields": ["id"] if keys == "ID" else ["id", "account"],
                  "amount_tolerance": dollars, "percent_tolerance": percentage,
                  "tolerance_mode": combination, "date_tolerance_days": days,
