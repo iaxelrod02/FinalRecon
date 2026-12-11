@@ -156,14 +156,17 @@ def ask_recon(chat_history, user_prompt, context, api_key, knowledge_index,
     question = user_prompt.casefold()
     asks_for_count = any(
         phrase in question
-        for phrase in ("how many", "count", "number of")
+        for phrase in ("how many", "count", "number of", "total")
     )
     refers_to_run = any(
         phrase in question
-        for phrase in ("this run", "current run", "loaded worksheets")
+        for phrase in (
+            "this run", "current run", "loaded worksheets",
+            "exception", "cleared", "mismatch", "duplicate",
+        )
     )
-    require_lookup = context is not None and asks_for_count and refers_to_run
-
+    matched = context is not None and context.get("results") is not None
+    require_lookup = matched and asks_for_count and refers_to_run
     print("AVAILABLE TOOLS:", [t.name for t in tools], flush=True)
 
     @wrap_model_call
@@ -171,7 +174,7 @@ def ask_recon(chat_history, user_prompt, context, api_key, knowledge_index,
         # The first model call follows the user's message. After a tool
         # returns, let the model answer or request more evidence.
         if require_lookup and request.messages[-1].type == "human":
-            request = request.override(tool_choice="required")
+            request = request.override(tool_choice="summarize_exceptions")
         return handler(request)
 
     agent = create_agent(
